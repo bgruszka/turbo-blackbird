@@ -205,7 +205,7 @@ import TurboFieldfare
             ("--expert-cache-slots", "7"),
             ("--expert-cache-policy", "fifo"),
             ("--prefill", "yes"),
-            ("--prefill-chunk-tokens", "4096"),
+            ("--prefill-chunk-tokens", "8192"),
             ("--rdadvise", "automatic"),
             ("--early-expert-read", "next-layer"),
         ]
@@ -235,9 +235,9 @@ import TurboFieldfare
         }
 
         arguments.expertCacheSlots = RuntimeConfiguration.production.expertCacheSlots
-        arguments.prefillChunkTokens = 4096
+        arguments.prefillChunkTokens = 8192
         #expect(throws: ArgsError.invalidValue(
-            flag: "--prefill-chunk-tokens", value: "4096")) {
+            flag: "--prefill-chunk-tokens", value: "8192")) {
             _ = try arguments.resolvedRuntimeConfiguration(forceLogitsHead: false)
         }
 

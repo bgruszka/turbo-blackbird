@@ -32,9 +32,9 @@ import Metal
 
     @Test func layoutClampsChunkSizeToRuntimeBounds() {
         #expect(PrefillChunkScratchLayout(config: .gemma4_26B_A4B, chunkTokens: 0).chunkTokens == 1)
-        #expect(PrefillChunkScratchLayout(config: .gemma4_26B_A4B, chunkTokens: 4096).chunkTokens
+        #expect(PrefillChunkScratchLayout(config: .gemma4_26B_A4B, chunkTokens: 8192).chunkTokens
                 == PrefillRuntimeConfig.maxChunkTokens)
-        #expect(PrefillRuntimeConfig.maxChunkTokens == 2048)
+        #expect(PrefillRuntimeConfig.maxChunkTokens == 4096)
         #expect(PrefillChunkScratchLayout(config: .gemma4_26B_A4B, chunkTokens: 1024).chunkTokens == 1024)
     }
 
@@ -47,7 +47,7 @@ import Metal
         #expect(PrefillRuntimeConfig.autoChunkTokens(promptTokens: 200) == 256)
         // Beyond the ceiling it saturates rather than inventing a size.
         #expect(PrefillRuntimeConfig.autoChunkTokens(promptTokens: 700) == 1024)
-        #expect(PrefillRuntimeConfig.autoChunkTokens(promptTokens: 7_019) == 2048)
+        #expect(PrefillRuntimeConfig.autoChunkTokens(promptTokens: 7_019) == 4096)
         // A cap below the ceiling is honoured, so a caller can stay smaller.
         #expect(PrefillRuntimeConfig.autoChunkTokens(promptTokens: 7_019, cap: 64) == 64)
     }
@@ -55,7 +55,7 @@ import Metal
     /// The env door and the flag door have to agree on what is legal.
     @Test func requestedChunkSizesSnapToTheAllowedList() {
         #expect(PrefillRuntimeConfig.supportedChunkTokens(999) == 512)
-        #expect(PrefillRuntimeConfig.supportedChunkTokens(9_999) == 2048)
+        #expect(PrefillRuntimeConfig.supportedChunkTokens(9_999) == 4096)
         #expect(PrefillRuntimeConfig.supportedChunkTokens(200) == 128)
         #expect(PrefillRuntimeConfig.supportedChunkTokens(64) == 64)
         // Below the smallest allowed size there is nothing to snap to, so it

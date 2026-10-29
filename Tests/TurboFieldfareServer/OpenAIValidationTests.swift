@@ -1040,7 +1040,7 @@ struct ServerArgumentTests {
         // built under `auto` is reusable by a run started at 2048.
         let explicitCap = try ServerArguments.parse([
             "--model", "model.gturbo",
-            "--prefill-chunk-tokens", "2048",
+            "--prefill-chunk-tokens", "4096",
         ])
         #expect(try arguments.resolvedRuntimeConfiguration()
                 == (try explicitCap.resolvedRuntimeConfiguration()))
@@ -1164,7 +1164,7 @@ struct ServerArgumentTests {
         ["--expert-cache-slots", "12"],
         ["--expert-cache-policy", "mru"],
         ["--prefill", "maybe"],
-        ["--prefill-chunk-tokens", "4096"],
+        ["--prefill-chunk-tokens", "8192"],
         ["--prefill-chunk-tokens", "automatic"],
         ["--rdadvise", "eager"],
         ["--early-expert-read", "next-layer"],
@@ -1313,7 +1313,7 @@ struct ServerArgumentTests {
          namesAuto: false),
         (flag: "--prefill-chunk-tokens",
          allowed: RuntimeConfiguration.allowedPrefillChunkTokens,
-         badValue: "4096",
+         badValue: "8192",
          namesAuto: true),
         (flag: "--prefill-chunk-tokens",
          allowed: RuntimeConfiguration.allowedPrefillChunkTokens,
@@ -1376,7 +1376,7 @@ struct ServerArgumentTests {
                                         expertCacheSlots: 16,
                                         expertCachePolicy: .lfu,
                                         prefillPolicy: .off,
-                                        prefillChunkTokens: 4096,
+                                        prefillChunkTokens: 8192,
                                         rdadvisePolicy: .off,
                                         earlyExpertRead: .router,
                                         visionPack: nil,

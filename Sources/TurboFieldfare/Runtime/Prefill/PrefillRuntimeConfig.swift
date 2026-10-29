@@ -226,10 +226,12 @@ public struct PrefillRuntimeConfig: Sendable, Equatable {
     /// that opts into 512+ pays for it. On a 10,779-token prompt (M4 Pro,
     /// 24 GB) 1024 prefilled 41% faster than 256 and 2048 45% faster, with
     /// byte-identical output, for about 245 MB and 585 MB more footprint.
-    public static let maxChunkTokens = 2048
+    /// With TensorOps prefill the same prompt took 40 s at 2048 and 31 s at
+    /// 4096, which costs about 1.2 GB more than 128.
+    public static let maxChunkTokens = 4096
 
     /// Chunk sizes a caller may select. Capped at `maxChunkTokens`.
-    public static let allowedChunkTokens = [32, 64, 128, 256, 512, 1024, 2048]
+    public static let allowedChunkTokens = [32, 64, 128, 256, 512, 1024, 2048, 4096]
 
     /// The largest selectable chunk no greater than `requested`.
     ///
