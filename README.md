@@ -486,30 +486,3 @@ and Swift package license review.
 
 TurboFieldfare is an independent research project. It is not affiliated with,
 sponsored by, or endorsed by Google.
-
-## Afterword from the TurboFieldfare author
-
-Thanks for checking out this project!
-
-My name is Andrey Mikhaylov. You can find me on
-[LinkedIn](https://www.linkedin.com/in/andrey-mikhaylov-ios-dev/).
-I am the author of TurboFieldfare and an iOS and Metal engineer. Most of my
-work is with images, video, and on-device AI.
-
-I dedicate this project to my wife, Sasha, the most supportive person I know.
-She stands by me even through the hardest times. She loves wildlife, goes
-birdwatching, and volunteers with our local birding community. Because of her,
-I have also grown closer to birds and nature.
-
-TurboFieldfare is named after the fieldfare, a member of the thrush family and
-my favourite bird. It is not the most noticeable or brightly coloured bird, but
-it definitely has a character and unique features of its own. I think the same
-is true of this project: it may not be the most practical, but I built it with
-my favourite tools, especially Metal, in my favourite field, on-device ML
-inference. It definitely has its own character and unique features.
-
-Next time you are outside, touch the grass and listen to the birds. Sometimes
-it is the most beautiful thing you can do. And if you can, support your local
-wildlife community. They do important work.
-
-Thank you!
