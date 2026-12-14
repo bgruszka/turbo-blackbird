@@ -2,7 +2,7 @@
   <img src="docs/assets/turbofieldfare-logo-rounded.png" alt="TurboFieldfare logo: a fieldfare inside a segmented cache ring" width="280">
 </p>
 
-<h1 align="center">TurboFieldfare</h1>
+<h1 align="center">Turbo Blackbird</h1>
 
 <p align="center">
   <strong>Gemma 4 26B-A4B inference in about 2 GB of RAM</strong><br>
@@ -26,6 +26,32 @@
   <a href="docs/IMPLEMENTATION_REFERENCES.md">References</a>
 </p>
 
+## About Turbo Blackbird
+
+Turbo Blackbird is an independent fork of
+[TurboFieldfare](https://github.com/drumih/turbo-fieldfare) by Andrey Mikhaylov.
+It split off from upstream `main` at
+[`f24e598`](https://github.com/drumih/turbo-fieldfare/commit/f24e598) on
+2026-12-14 and is developed separately from then on: upstream changes are not
+pulled in automatically, and changes here are not sent back by default.
+
+The fork exists to ship improvements faster than the upstream review cycle
+allows. It starts as upstream plus four changes that make the local server
+practical for agent clients, which resend a long system prompt and tool list on
+every session:
+
+| Change | Upstream PR | Measured on M4 Pro, 24 GB |
+|---|---|---|
+| Prefill chunks up to 2048 tokens, sliding ring sized from the chunk | [#196](https://github.com/drumih/turbo-fieldfare/pull/196) | cold 10.8K-token prefill 198 s at 256 -> 109 s at 2048 |
+| Opt-in checkpoint of the leading system turn (`--prompt-checkpoint on`) | [#197](https://github.com/drumih/turbo-fieldfare/pull/197) | new conversation with the same system prompt 112 s -> 2.2 s |
+| TensorOps matrix multiplies for prefill attention and shared/routed experts | [#198](https://github.com/drumih/turbo-fieldfare/pull/198) | with #196, cold 10.8K-token prefill 287 s -> 40 s |
+| Rewind the KV cache to the shared token prefix on a prompt-cache miss | [#199](https://github.com/drumih/turbo-fieldfare/pull/199) | diverged history 252 s -> 3.1 s |
+
+Products, executables and the `.gturbo` model format keep their TurboFieldfare
+names, so existing model installations, settings and scripts keep working.
+Everything below this section is the upstream documentation, updated where the
+fork behaves differently.
+
 ![TurboFieldfare Mac app with local chat history, LaTeX rendering, and run statistics](docs/assets/turbofieldfare-app.webp)
 
 Memory got expensive. So I gave a 26-billion-parameter model a ~2 GB budget.
@@ -46,8 +72,8 @@ decode.
 ## Try it
 
 ```bash
-git clone https://github.com/drumih/turbo-fieldfare.git
-cd turbo-fieldfare
+git clone https://github.com/bgruszka/turbo-blackbird.git
+cd turbo-blackbird
 swift build -c release
 .build/release/TurboFieldfareMac
 ```
@@ -361,8 +387,8 @@ the layer's 16-slot LFU cache, then fills misses with bounded parallel `pread`
 calls into Metal-visible buffers. Metal computes the resident shared-expert
 branch while those reads run, then combines the shared and routed outputs.
 
-Prompt prefill uses chunks of up to 128 tokens so one fetched expert can serve
-multiple rows. Generation repeats the routed layer loop one token at a time.
+Prompt prefill uses chunks of 128 tokens by default, configurable up to 2048
+with `--prefill-chunk-tokens`, so one fetched expert can serve multiple rows. Generation repeats the routed layer loop one token at a time.
 The installer applies the same bounded-memory rule: it repacks remote ranges
 directly into `.gturbo` without staging a full shard or tensor.
 
@@ -431,7 +457,9 @@ Useful entry points:
 ## License and model terms
 
 TurboFieldfare's source and documentation are licensed under the
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE). Turbo Blackbird is a modified version distributed
+under the same license; the changes are listed in
+[About Turbo Blackbird](#about-turbo-blackbird) and in the git history.
 
 Model weights are not included. The installer downloads them separately from
 the pinned Hugging Face checkpoint, and the weights remain governed by their
@@ -441,7 +469,7 @@ and Swift package license review.
 TurboFieldfare is an independent research project. It is not affiliated with,
 sponsored by, or endorsed by Google.
 
-## Afterword and the project name
+## Afterword from the TurboFieldfare author
 
 Thanks for checking out this project!
 
