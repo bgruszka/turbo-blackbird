@@ -42,13 +42,16 @@ every session:
 
 | Change | Upstream PR | Measured on M4 Pro, 24 GB |
 |---|---|---|
-| Prefill chunks up to 2048 tokens, sliding ring sized from the chunk | [#196](https://github.com/drumih/turbo-fieldfare/pull/196) | cold 10.8K-token prefill 198 s at 256 -> 109 s at 2048 |
+| Prefill chunks up to 4096 tokens, sliding ring sized from the chunk | [#196](https://github.com/drumih/turbo-fieldfare/pull/196), 4096 only here | cold 10.8K-token prefill 198 s at 256 -> 109 s at 2048 |
 | Opt-in checkpoint of the leading system turn (`--prompt-checkpoint on`) | [#197](https://github.com/drumih/turbo-fieldfare/pull/197) | new conversation with the same system prompt 112 s -> 2.2 s |
-| TensorOps matrix multiplies for prefill attention and shared/routed experts | [#198](https://github.com/drumih/turbo-fieldfare/pull/198) | with #196, cold 10.8K-token prefill 287 s -> 40 s |
+| TensorOps matrix multiplies for prefill attention and shared/routed experts | [#198](https://github.com/drumih/turbo-fieldfare/pull/198) | with larger chunks, cold 10.8K-token prefill 287 s -> 40 s at 2048, 31 s at 4096 |
 | Rewind the KV cache to the shared token prefix on a prompt-cache miss | [#199](https://github.com/drumih/turbo-fieldfare/pull/199) | diverged history 252 s -> 3.1 s |
 
-Products, executables and the `.gturbo` model format keep their TurboFieldfare
-names, so existing model installations, settings and scripts keep working.
+[What differs from TurboFieldfare](docs/TURBO_BLACKBIRD.md) describes each
+change, the flags that control it, its memory cost and a server setup for agent
+clients. Products, executables and the `.gturbo` model format keep their
+TurboFieldfare names, so existing model installations, settings and scripts
+keep working.
 Everything below this section is the upstream documentation, updated where the
 fork behaves differently.
 
@@ -387,7 +390,7 @@ the layer's 16-slot LFU cache, then fills misses with bounded parallel `pread`
 calls into Metal-visible buffers. Metal computes the resident shared-expert
 branch while those reads run, then combines the shared and routed outputs.
 
-Prompt prefill uses chunks of 128 tokens by default, configurable up to 2048
+Prompt prefill uses chunks of 128 tokens by default, configurable up to 4096
 with `--prefill-chunk-tokens`, so one fetched expert can serve multiple rows. Generation repeats the routed layer loop one token at a time.
 The installer applies the same bounded-memory rule: it repacks remote ranges
 directly into `.gturbo` without staging a full shard or tensor.

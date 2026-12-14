@@ -68,11 +68,13 @@ read advice off. `--early-expert-read router` opts in at server startup; it is
 not a Chat Completions request field.
 
 `--prefill-chunk-tokens auto` runs at the cap,
-2048, on the server: a per-request size is the smallest allowed size covering the
+4096, on the server: a per-request size is the smallest allowed size covering the
 span being prefilled, so the cap prefills every prompt in exactly those spans.
-It costs about 585 MB more than the 128 default, for the larger prefill scratch
-and sliding KV ring; 1024 costs about 245 MB. Agent clients that send a
-10K-token system prompt on every new session benefit most. Values are validated before the model loads, so an unsupported one
+It costs about 1.2 GB more than the 128 default, for the larger prefill scratch
+and sliding KV ring; 1024 costs about 245 MB and 2048 about 585 MB. Agent
+clients that send a 10K-token system prompt on every new session benefit most:
+on a 10,779-token prompt (M4 Pro, 24 GB) a cold prefill took 40 s at 2048 and
+31 s at 4096. Values are validated before the model loads, so an unsupported one
 exits with the usage text rather than failing partway through startup. Chunked
 prefill needs at least 16 expert-cache slots, so `--expert-cache-slots 8`
 requires `--prefill off`.
@@ -191,6 +193,21 @@ Cache misses and rejected prefix publication include a reason code in the
 server log, such as `history-diverged` or `stop-string-filtered`. These cache
 diagnostics contain no prompt, response, tool payload or image content. Cache
 diagnostics are silent when prompt reuse is disabled.
+
+A miss inside one conversation, such as a re-rendered last turn or a retry
+after a tool call failed to parse, rewinds the KV to the longest token prefix
+it shares with the new prompt and prefills only the rest. The server remembers
+the tokens its KV holds, also after a completion that failed to parse. The
+rewind reaches back as far as the sliding ring's slack: 280 tokens with chunks
+up to 280, and the chunk size above that, so 4096 tokens at
+`--prefill-chunk-tokens 4096`. A miss further back falls through to the prompt
+checkpoint and then to a full prefill. An identical retry of a prompt whose
+completion just failed to parse is not rewound, because it would replay the
+same first token. On a 40K-token conversation (M4 Pro, 24 GB) a
+`history-diverged` miss went from 252 s to 3.1 s. A continuation served from
+the cache can differ from a full prefill after a few tokens, since different
+chunk boundaries change the numerics; at 10K tokens the outputs were
+identical.
 
 Agent clients such as OpenCode open every conversation with the same long
 system turn and tool list, and a new conversation always misses the
