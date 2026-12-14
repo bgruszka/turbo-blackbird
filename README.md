@@ -5,8 +5,9 @@
 <h1 align="center">Turbo Blackbird</h1>
 
 <p align="center">
-  <strong>Gemma 4 26B-A4B inference in about 2 GB of RAM</strong><br>
-  A custom Swift + Metal runtime for any Apple Silicon Mac, even the 8 GB ones.
+  <strong>Gemma 4 26B-A4B inference from about 2 GB of RAM</strong><br>
+  A custom Swift + Metal runtime for any Apple Silicon Mac, even the 8 GB ones,
+  that spends more memory on speed when the Mac has it.
 </p>
 
 <p align="center">
@@ -72,7 +73,11 @@ fork behaves differently.
 
 ![TurboFieldfare Mac app with local chat history, LaTeX rendering, and run statistics](docs/assets/turbofieldfare-app.webp)
 
-Memory got expensive. So I gave a 26-billion-parameter model a ~2 GB budget.
+TurboFieldfare gave a 26-billion-parameter model a ~2 GB budget. Turbo
+Blackbird keeps that as the floor, so it still runs on 8 GB Macs, but no longer
+treats it as a ceiling: longer contexts, larger prefill chunks and the prompt
+checkpoint trade memory for speed where the Mac can afford it. See
+[Memory](docs/TURBO_BLACKBIRD.md#memory) for what each one costs.
 
 TurboFieldfare runs the instruction-tuned
 **[Gemma 4 26B-A4B](https://ai.google.dev/gemma/docs/core/model_card_4)**
@@ -110,7 +115,7 @@ your prompt, and press **Generate**.
 | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Model           | Gemma 4 26B-A4B IT, 26B total parameters, about 3.88B active per token                                                   |
 | Weights         | MLX affine 4-bit, group 64; 8-bit router; 4-bit shared and routed experts                                                |
-| Memory          | ~2 GB of weights and 4K KV cache                                                                                         |
+| Memory          | ~2 GB minimum (weights, 16 expert-cache slots and 4K KV cache); more with longer contexts and the speed options, see [Memory](docs/TURBO_BLACKBIRD.md#memory) |
 | Storage         | About 14.3 GB for the text model, plus about 1.1 GB for the optional image pack                                          |
 | Hardware        | Apple Silicon Mac; 8 GB of RAM                                                                                            |
 | Platform        | macOS 26, Metal 4, Swift 6.2                                                                                             |

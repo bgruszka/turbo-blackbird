@@ -102,6 +102,34 @@ top of the chunk and checkpoint costs above; 256K context with these settings
 runs at about 8.5 GB. The server rejects unknown request fields, including
 `reasoning_effort`, so do not configure reasoning variants in the client.
 
+## Memory
+
+Upstream was designed around a ~2 GB budget. Here that is the floor, not a
+target: the defaults still fit an 8 GB Mac, and every option that costs more
+memory is opt-in and checked against the Mac's RAM before the model loads. The
+check adds 3 GiB of headroom for the OS and the page cache that serves expert
+reads.
+
+| What | Cost |
+| --- | --- |
+| Runtime at defaults: weights, 16 expert-cache slots, prefill scratch | about 2 GB |
+| Context | 20,480 B per token, about 320 MiB per 16K; with the sliding-window ring, 4K takes about 0.35 GB and 256K about 5.6 GB |
+| Expert-cache slots above 16 (up to 32) | about 0.75 GiB per 8 slots |
+| Prefill chunk above 128 | 1024: about 245 MB, 2048: about 585 MB, 4096: about 1.2 GB |
+| Prompt checkpoint | about 0.4 GB for a 10K-token system turn |
+
+Measured with chunk 4096 and a 16K context, the server peaked at 5.65 GB
+during a cold 10.8K-token prefill.
+
+More expert-cache slots were tried and left out. On an M4 Pro with 24 GB,
+32K context, 4096-token chunks and the prompt cache off, prefilling an
+11.4K-token prompt took 30-31 s with 32 slots, 30-31 s with 64 and 36 s with
+128 once warm; decode stayed at 23-31 tokens/s throughout. With a warm page
+cache, prefill does not wait on expert reads, so slots beyond 32 buy nothing.
+128 slots (every expert, about 13 GB) also took 205-232 s per request until
+the slots filled, most likely memory pressure from holding the experts
+twice, in the slots and in the page cache. The limit stays at 32.
+
 ## What stays the same
 
 The model format, installer, Mac app, CLI and server flags are upstream's, and
