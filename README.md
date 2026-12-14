@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/turbofieldfare-logo-rounded.png" alt="TurboFieldfare logo: a fieldfare inside a segmented cache ring" width="280">
+  <img src="docs/assets/turbofieldfare-logo-rounded.png" alt="Turbo Blackbird logo: a blackbird inside a segmented cache ring" width="280">
 </p>
 
 <h1 align="center">Turbo Blackbird</h1>
