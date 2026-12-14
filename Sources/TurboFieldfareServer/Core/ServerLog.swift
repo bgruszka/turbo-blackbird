@@ -87,6 +87,10 @@ enum ServerLog {
         write("prompt checkpoint restored tokens=\(tokens)")
     }
 
+    static func promptCacheRewound(tokens: Int, dropped: Int) {
+        write("prompt cache rewound tokens=\(tokens) dropped=\(dropped)")
+    }
+
     static func promptCachePublication(_ result: ServerPromptCachePublishResult) {
         if let message = promptCachePublicationMessage(result) { write(message) }
     }
