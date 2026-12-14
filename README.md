@@ -52,6 +52,21 @@ change, the flags that control it, its memory cost and a server setup for agent
 clients. Products, executables and the `.gturbo` model format keep their
 TurboFieldfare names, so existing model installations, settings and scripts
 keep working.
+
+### Why Blackbird
+
+The fieldfare (*Turdus pilaris*) gave the original project its name. Turbo
+Blackbird is named after its close relative from the same genus, the common
+blackbird (*Turdus merula*, "kos" in Polish), one of the most familiar birds in
+Poland, where the author of the fork lives. It stays around all year, holds its
+own patch of ground and does well in tight city spaces:
+
+> A fast, territorial, street-smart cousin of Fieldfare: built to thrive
+> locally in tight memory budgets without losing speed.
+>
+> *Zwinny, zadomowiony lokalnie indywidualista z rodzaju Turdus, który wyciska
+> maksimum prędkości z ograniczonych zasobów.*
+
 Everything below this section is the upstream documentation, updated where the
 fork behaves differently.
 
